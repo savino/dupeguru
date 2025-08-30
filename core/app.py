@@ -126,7 +126,7 @@ class DupeGuru(Broadcaster):
 
     NAME = PROMPT_NAME = "dupeGuru"
 
-    def __init__(self, view, portable=False):
+    def __init__(self, view, portable=False, headless=False):
         if view.get_default(DEBUG_MODE_PREFERENCE):
             logging.getLogger().setLevel(logging.DEBUG)
             logging.debug("Debug mode enabled")
@@ -155,18 +155,28 @@ class DupeGuru(Broadcaster):
             "rehash_ignore_mtime": False,
         }
         self.selected_dupes = []
-        self.details_panel = DetailsPanel(self)
-        self.directory_tree = DirectoryTree(self)
-        self.problem_dialog = ProblemDialog(self)
-        self.ignore_list_dialog = IgnoreListDialog(self)
-        self.exclude_list_dialog = ExcludeListDialogCore(self)
-        self.stats_label = StatsLabel(self)
+        self.details_panel = None
+        self.directory_tree = None
+        self.problem_dialog = None
+        self.ignore_list_dialog = None
+        self.exclude_list_dialog = None
+        self.stats_label = None
         self.result_table = None
-        self.deletion_options = DeletionOptions()
-        self.progress_window = ProgressWindow(self._job_completed, self._job_error)
-        children = [self.directory_tree, self.stats_label, self.details_panel]
-        for child in children:
-            child.connect()
+        self.deletion_options = None
+        self.progress_window = None
+
+        if not headless:
+            self.details_panel = DetailsPanel(self)
+            self.directory_tree = DirectoryTree(self)
+            self.problem_dialog = ProblemDialog(self)
+            self.ignore_list_dialog = IgnoreListDialog(self)
+            self.exclude_list_dialog = ExcludeListDialogCore(self)
+            self.stats_label = StatsLabel(self)
+            self.deletion_options = DeletionOptions()
+            self.progress_window = ProgressWindow(self._job_completed, self._job_error)
+            children = [self.directory_tree, self.stats_label, self.details_panel]
+            for child in children:
+                child.connect()
 
     # --- Private
     def _recreate_result_table(self):
