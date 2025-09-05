@@ -1,11 +1,20 @@
 import uvicorn
-from fastapi import FastAPI
+import logging
+from fastapi import FastAPI, Request
 from pydantic import BaseModel
 
 from core.app import DupeGuru
 from web.dummy_view import DummyView
 
 app = FastAPI()
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    logging.basicConfig(level=logging.INFO)
+    logging.info(f"Request: {request.method} {request.url}")
+    response = await call_next(request)
+    logging.info(f"Response: {response.status_code}")
+    return response
 
 view = DummyView()
 core_app = DupeGuru(view=view, headless=True)
